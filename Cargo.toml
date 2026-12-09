@@ -1,0 +1,15 @@
+[package]
+name = "ripplet-examples"
+description = "Example apps for Ripplet, a reactive framework for GPUI"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+ripplet = { git = "https://github.com/irah02/ripplet" }
+serde = { version = "1", features = ["derive"] }
+
+# GPUI is slow unoptimised; keep debug builds smooth.
+[profile.dev.package."*"]
+opt-level = 2
