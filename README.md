@@ -24,6 +24,18 @@ cargo run --example todos
 | [`big_list`](examples/big_list.rs) | 100,000 rows filtered as you type with `virtual_list` (try `--release`) |
 | [`showcase`](examples/showcase.rs) | Routing with a layout, URL params and query, async data with reload, shared state through context |
 
+## Apps
+
+Two larger apps live in [`apps/`](apps), each with headless UI tests (`cargo test --workspace`):
+
+| App | What it shows |
+|---|---|
+| [Notes](apps/notes) (`cargo run -p ripplet-notes`) | Notes saved as you type, live search, a virtual list sidebar, keyed editors, context menus and toasts. Every action is a command with a shortcut, menu item, palette entry and undo, and AI agents can use the app over MCP (`notes --mcp`) |
+| [Files](apps/files) (`cargo run -p ripplet-files -- [folder]`) | A file browser: folders listed on background threads, a reducer for back/forward history, breadcrumbs, keyboard navigation, a filter, hidden files, image and text previews |
+
+Bigger still: [Quire](https://github.com/irah02/quire), a PDF reader, and
+[Prism](https://github.com/irah02/prism), a layered image editor.
+
 The first build compiles GPUI and takes a few minutes.
 
 ## Working on Ripplet itself

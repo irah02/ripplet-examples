@@ -12,8 +12,8 @@ name = "files"
 path = "src/main.rs"
 
 [dependencies]
-ripplet = { path = "../../crates/ripplet" }
+ripplet = { workspace = true }
 
 [dev-dependencies]
-ripplet = { path = "../../crates/ripplet", features = ["test-support"] }
+ripplet = { workspace = true, features = ["test-support"] }
 gpui = { workspace = true, features = ["test-support"] }
