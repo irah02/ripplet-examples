@@ -8,6 +8,7 @@ and shows a few features working together.
 |---|---|
 | ![Todos](docs/todos.png) | ![Planetary](docs/showcase.png) |
 | ![Sign up](docs/signup.png) | ![People](docs/big_list.png) |
+| ![Board](docs/board.png) | ![Poster](docs/poster.png) |
 
 ## Run
 
@@ -19,10 +20,18 @@ cargo run --example todos
 | Example | What it shows |
 |---|---|
 | [`counter`](examples/counter.rs) | Signals, derived values, effects, and one component used twice with a static and a reactive prop |
-| [`todos`](examples/todos.rs) | TodoMVC: persisted state, keyed and cached rows, derived filtering, a confirm dialog, toasts, shortcuts |
-| [`signup`](examples/signup.rs) | Form validation with built-in and custom rules, select, switch, checkbox |
-| [`big_list`](examples/big_list.rs) | 100,000 rows filtered as you type with `virtual_list` (try `--release`) |
-| [`showcase`](examples/showcase.rs) | Routing with a layout, URL params and query, async data with reload, shared state through context |
+| [`todos`](examples/todos.rs) | TodoMVC: saved state, keyed and cached rows, derived filtering, and every action as a command with a shortcut, palette entry and undo |
+| [`signup`](examples/signup.rs) | Form validation with built-in and custom rules, a password meter, select, switch, checkbox |
+| [`big_list`](examples/big_list.rs) | 100,000 rows sorted, and filtered as you type, with `virtual_list` (try `--release`) |
+| [`showcase`](examples/showcase.rs) | Routing with a layout, URL params and query, async data with reload, shared and saved state through context |
+| [`board`](examples/board.rs) | A kanban board: drag and drop, commands, undo, and control by AI agents over MCP |
+| [`poster`](examples/poster.rs) | A poster generator: `#[derive(Store, Inspect)]` makes the controls, the drawing is painted on the GPU |
+
+Each example also has headless UI tests, at the end of its file:
+
+```sh
+cargo test --examples
+```
 
 ## Apps
 
@@ -33,10 +42,12 @@ Two larger apps live in [`apps/`](apps), each with headless UI tests (`cargo tes
 | [Notes](apps/notes) (`cargo run -p ripplet-notes`) | Notes saved as you type, live search, a virtual list sidebar, keyed editors, context menus and toasts. Every action is a command with a shortcut, menu item, palette entry and undo, and AI agents can use the app over MCP (`notes --mcp`) |
 | [Files](apps/files) (`cargo run -p ripplet-files -- [folder]`) | A file browser: folders listed on background threads, a reducer for back/forward history, breadcrumbs, keyboard navigation, a filter, hidden files, image and text previews |
 
-Bigger still: [Quire](https://github.com/irah02/quire), a PDF reader, and
-[Prism](https://github.com/irah02/prism), a layered image editor.
+Bigger still: [Quire](https://github.com/irah02/quire), a PDF reader,
+[Prism](https://github.com/irah02/prism), a layered image editor, and
+[Solar System](https://github.com/irah02/solar-explorer), a 3D orrery.
 
-The first build compiles GPUI and takes a few minutes.
+The examples use the latest [Ripplet](https://crates.io/crates/ripplet) from crates.io (2.1). The
+first build compiles GPUI and takes a few minutes.
 
 ## Working on Ripplet itself
 

@@ -30,9 +30,19 @@ fn counter(label: &'static str, step: impl Into<Prop<i32>>) -> Component {
                 .border_t_1()
                 .border_color(t.border)
                 .child(div().font_family(MONO).text_xs().text_color(t.muted).child(label.to_uppercase()))
-                .child(div().font_family(MONO).text_size(px(72.)).line_height(px(80.)).child(count.get().to_string()))
                 .child(
-                    div().font_family(MONO).text_sm().text_color(t.muted).child(format!("× 2 = {}", doubled.get())),
+                    div()
+                        .font_family(MONO)
+                        .text_size(px(72.))
+                        .line_height(px(80.))
+                        .child(count.get().to_string()),
+                )
+                .child(
+                    div()
+                        .font_family(MONO)
+                        .text_sm()
+                        .text_color(t.muted)
+                        .child(format!("× 2 = {}", doubled.get())),
                 )
                 .child(
                     ui::row()
@@ -57,36 +67,59 @@ fn main() {
         .theme(Theme::light())
         .font(include_bytes!("../assets/fonts/InstrumentSerif-Regular.ttf"))
         .font(include_bytes!("../assets/fonts/IBMPlexMono-Regular.ttf"))
-        .run(|| {
-            component(|| {
-                let step = signal(1);
-                move |_, _| {
-                    let t = use_theme();
-                    ui::page()
-                        .p_10()
-                        .gap_8()
+        .run(app);
+}
+
+fn app() -> Component {
+    component(|| {
+        let step = signal(1);
+        move |_, _| {
+            let t = use_theme();
+            ui::page()
+                .p_10()
+                .gap_8()
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_1()
+                        .child(div().font_family(SERIF).text_size(px(44.)).child("Counters"))
                         .child(
                             div()
-                                .flex()
-                                .flex_col()
-                                .gap_1()
-                                .child(div().font_family(SERIF).text_size(px(44.)).child("Counters"))
-                                .child(
-                                    div()
-                                        .text_sm()
-                                        .text_color(t.muted)
-                                        .child("One component, two instances. The second follows the shared step."),
-                                ),
-                        )
-                        // Same component twice: independent state, identified by position.
-                        .child(div().flex().gap_10().child(counter("Fixed step", 1)).child(counter("Shared step", step)))
-                        .child(
-                            ui::row()
-                                .gap_3()
-                                .child(div().text_sm().text_color(t.muted).child("Shared step"))
-                                .child(segmented("step", step, [(1, "1"), (2, "2"), (5, "5"), (10, "10")])),
-                        )
-                }
-            })
-        });
+                                .text_sm()
+                                .text_color(t.muted)
+                                .child("One component, two instances. The second follows the shared step."),
+                        ),
+                )
+                // Same component twice: independent state, identified by position.
+                .child(
+                    div().flex().gap_10().child(counter("Fixed step", 1)).child(counter("Shared step", step)),
+                )
+                .child(
+                    ui::row()
+                        .gap_3()
+                        .child(div().text_sm().text_color(t.muted).child("Shared step"))
+                        .child(segmented("step", step, [(1, "1"), (2, "2"), (5, "5"), (10, "10")])),
+                )
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ripplet::testing::{click, mount_app, trace};
+
+    /// `RIPPLET_TRACE=1 cargo test --example counter -- --nocapture` prints
+    /// everything the click does.
+    #[gpui::test]
+    fn a_click_does_no_more_than_it_must(cx: &mut gpui::TestAppContext) {
+        let trace = trace();
+        let cx = mount_app(cx, || counter("Test", 2));
+        let before = trace.work();
+        click(cx, "inc");
+        let work = trace.work() - before;
+        // One signal, the doubled value, the printing effect, one redraw.
+        assert_eq!((work.writes, work.memos, work.effects, work.needed_renders()), (1, 1, 1, 1));
+    }
 }

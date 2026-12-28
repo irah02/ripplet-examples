@@ -1,7 +1,7 @@
 //! `cargo run --example showcase`
 //!
 //! A small multi-page app: a layout with navigation, URL params, async data,
-//! shared state via context, and keyed lists.
+//! shared state via context (the stars are remembered), and keyed lists.
 
 use std::time::Duration;
 
@@ -48,7 +48,10 @@ const PLANETS: &[Planet] = &[
     Planet { id: 2, name: "Venus", moons: 0, blurb: "Hottest planet, thick CO₂ atmosphere." },
     Planet { id: 3, name: "Earth", moons: 1, blurb: "Home. Liquid water, plate tectonics." },
     Planet { id: 4, name: "Mars", moons: 2, blurb: "Red, dusty, with the tallest volcano." },
-    Planet { id: 5, name: "Jupiter", moons: 95, blurb: "Gas giant with the Great Red Spot." },
+    Planet { id: 5, name: "Jupiter", moons: 97, blurb: "Gas giant with the Great Red Spot." },
+    Planet { id: 6, name: "Saturn", moons: 274, blurb: "Rings of ice, and more moons than any other." },
+    Planet { id: 7, name: "Uranus", moons: 29, blurb: "Tipped over: it rolls around the Sun." },
+    Planet { id: 8, name: "Neptune", moons: 16, blurb: "Dark, cold, with the fastest winds." },
 ];
 
 async fn fetch_planet(id: u32) -> Result<Planet, String> {
@@ -150,12 +153,11 @@ fn home_page() -> Component {
                     "Routing with layouts, URL parameters, async data, shared state through \
                      context, and a clock that stops when you leave. Built with Ripplet on GPUI.",
                 ))
-                .child(
-                    ui::row().pt_2().child(
-                        link("/planets/3?from=index")
-                            .child(ui::button("earth", "Read about Earth", Variant::Primary)),
-                    ),
-                )
+                .child(ui::row().pt_2().child(link("/planets/3?from=index").child(ui::button(
+                    "earth",
+                    "Read about Earth",
+                    Variant::Primary,
+                ))))
         }
     })
 }
@@ -165,13 +167,8 @@ fn planets_page() -> Component {
         let session = expect_context::<Session>();
         move |_, _| {
             let t = use_theme();
-            div()
-                .max_w(px(640.))
-                .flex()
-                .flex_col()
-                .gap_6()
-                .child(title("Planets"))
-                .child(div().flex().flex_col().border_t_1().border_color(t.border).children(PLANETS.iter().map(
+            div().max_w(px(640.)).flex().flex_col().gap_6().child(title("Planets")).child(
+                div().flex().flex_col().border_t_1().border_color(t.border).children(PLANETS.iter().map(
                     |p| {
                         let id = p.id;
                         let starred = session.is_favourite(id);
@@ -187,7 +184,10 @@ fn planets_page() -> Component {
                                     .hover(move |s| s.text_color(t.muted))
                                     .child(p.name),
                             )
-                            .child(kicker(format!("{} MOON{}", p.moons, if p.moons == 1 { "" } else { "S" })).w(px(80.)))
+                            .child(
+                                kicker(format!("{} MOON{}", p.moons, if p.moons == 1 { "" } else { "S" }))
+                                    .w(px(80.)),
+                            )
                             .child(
                                 div()
                                     .id(("fav", id as usize))
@@ -198,7 +198,8 @@ fn planets_page() -> Component {
                                     .child(if starred { "★" } else { "☆" }),
                             )
                     },
-                )))
+                )),
+            )
         }
     })
 }
@@ -217,19 +218,34 @@ fn planet_page(id: u32, from: Option<String>) -> Component {
                         .flex()
                         .flex_col()
                         .gap_4()
-                        .child(kicker(format!("PLANET {:02} · {} MOON{}", p.id, p.moons, if p.moons == 1 { "" } else { "S" })))
+                        .child(kicker(format!(
+                            "PLANET {:02} · {} MOON{}",
+                            p.id,
+                            p.moons,
+                            if p.moons == 1 { "" } else { "S" }
+                        )))
                         .child(title(p.name))
-                        .child(div().font_family(SERIF).italic().text_2xl().text_color(t.muted).child(p.blurb))
+                        .child(
+                            div().font_family(SERIF).italic().text_2xl().text_color(t.muted).child(p.blurb),
+                        )
                         .child(
                             ui::row()
                                 .pt_2()
                                 .child(
-                                    ui::button("fav", if starred { "Starred" } else { "Star" }, Variant::Primary)
-                                        .on_click(move |_, _, _| session.toggle(id)),
+                                    ui::button(
+                                        "fav",
+                                        if starred { "Starred" } else { "Star" },
+                                        Variant::Primary,
+                                    )
+                                    .on_click(move |_, _, _| session.toggle(id)),
                                 )
                                 .child(
-                                    ui::button("reload", if planet.refreshing() { "Reloading…" } else { "Reload" }, Variant::Ghost)
-                                        .on_click(move |_, _, _| planet.refetch()),
+                                    ui::button(
+                                        "reload",
+                                        if planet.refreshing() { "Reloading…" } else { "Reload" },
+                                        Variant::Ghost,
+                                    )
+                                    .on_click(move |_, _, _| planet.refetch()),
                                 ),
                         )
                 },
@@ -240,6 +256,14 @@ fn planet_page(id: u32, from: Option<String>) -> Component {
                 .flex_col()
                 .gap_3()
                 .child(body)
+                // The neighbours.
+                .child(ui::row().pt_6().gap_6().text_sm().text_color(t.muted).children(
+                    [(id.wrapping_sub(1), "←"), (id + 1, "→")].into_iter().filter_map(|(id, arrow)| {
+                        let name = PLANETS.iter().find(|p| p.id == id)?.name;
+                        let text = if arrow == "←" { format!("← {name}") } else { format!("{name} →") };
+                        Some(link(format!("/planets/{id}")).hover(move |s| s.text_color(t.text)).child(text))
+                    }),
+                ))
                 .children(from.clone().map(|f| kicker(format!("ARRIVED FROM {}", f.to_uppercase())).pt_6()))
         }
     })
@@ -266,10 +290,22 @@ fn favourites_page() -> Component {
                 .gap_6()
                 .child(title("Starred"))
                 .when(names.is_empty(), |c| {
-                    c.child(div().font_family(SERIF).italic().text_xl().text_color(t.muted).child("Nothing starred yet."))
+                    c.child(
+                        div()
+                            .font_family(SERIF)
+                            .italic()
+                            .text_xl()
+                            .text_color(t.muted)
+                            .child("Nothing starred yet."),
+                    )
                 })
                 .children(names.into_iter().map(|(id, name)| {
-                    link(format!("/planets/{id}")).text_lg().py_2().border_b_1().border_color(t.border).child(name)
+                    link(format!("/planets/{id}"))
+                        .text_lg()
+                        .py_2()
+                        .border_b_1()
+                        .border_color(t.border)
+                        .child(name)
                 }))
         }
     })
@@ -289,16 +325,45 @@ fn main() {
         .font(include_bytes!("../assets/fonts/IBMPlexMono-Regular.ttf"))
         .run(|| {
             // The root closure runs in an app-lifetime scope: provide shared state here.
-            provide_context(Session { favourites: signal(vec![3]) });
-            Router::new()
-                .route("/", |_| home_page())
-                .route("/planets", |_| planets_page())
-                .route("/planets/:id", |p| {
-                    planet_page(p.get("id").and_then(|id| id.parse().ok()).unwrap_or(0), p.query("from"))
-                })
-                .route("/favourites", |_| favourites_page())
-                .fallback(|p| title(format!("Nothing at {}", p.path())))
-                .layout(|outlet, _, _| shell(outlet))
-                .into_component()
+            provide_context(Session { favourites: persisted("favourites", vec![3]) });
+            app()
         });
+}
+
+fn app() -> Component {
+    Router::new()
+        .route("/", |_| home_page())
+        .route("/planets", |_| planets_page())
+        .route("/planets/:id", |p| {
+            planet_page(p.get("id").and_then(|id| id.parse().ok()).unwrap_or(0), p.query("from"))
+        })
+        .route("/favourites", |_| favourites_page())
+        .fallback(|p| title(format!("Nothing at {}", p.path())))
+        .layout(|outlet, _, _| shell(outlet))
+        .into_component()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ripplet::testing::{click, mount_app, settle};
+
+    #[gpui::test]
+    fn pages_load_star_and_go_back(cx: &mut gpui::TestAppContext) {
+        let session = Session { favourites: signal(vec![]) };
+        let cx = mount_app(cx, move || {
+            component(move || {
+                provide_context(session);
+                move |_, _| app()
+            })
+        });
+        click(cx, "earth");
+        // Earth takes a moment to arrive.
+        cx.executor().advance_clock(Duration::from_millis(500));
+        settle(cx);
+        click(cx, "fav");
+        assert_eq!(session.favourites.get_untracked(), [3]);
+        click(cx, "back");
+        click(cx, "earth");
+    }
 }

@@ -7,7 +7,7 @@ rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
-ripplet = { git = "https://github.com/irah02/ripplet" }
+ripplet = "2.1"
 gpui = "0.3.0"
 
 [package]
@@ -21,6 +21,10 @@ publish = false
 [dependencies]
 ripplet = { workspace = true }
 serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+ripplet = { workspace = true, features = ["test-support"] }
+gpui = { workspace = true, features = ["test-support"] }
 
 # GPUI is slow unoptimised; keep debug builds smooth.
 [profile.dev.package."*"]
