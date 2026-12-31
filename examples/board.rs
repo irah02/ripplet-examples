@@ -301,7 +301,7 @@ fn column_view(board: Board, column: Column) -> Component {
         });
         let landing = derived(move || board.drag.get().is_some_and(|d| d.to == (column, None)));
         let over = derived(move || board.drag.get().is_some_and(|d| d.to.0 == column));
-        let rows = for_each(move || cards.get(), |c| c.id, move |card| card_view(board, card));
+        let rows = keyed(move || cards.get(), |c| c.id, move |card| card_view(board, card));
         move |_, _| {
             let t = use_theme();
             let places = board.places.get();

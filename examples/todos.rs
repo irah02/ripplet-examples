@@ -105,7 +105,7 @@ fn app(todos: Signal<Vec<Todo>>) -> Component {
         let remaining = derived(move || todos.with(|t| t.iter().filter(|t| !t.done).count()));
         let completed = derived(move || todos.with(|t| t.iter().filter(|t| t.done).count()));
 
-        let rows = for_each(move || visible.get(), |t| t.id, move |todo| todo_row(todo, todos, history))
+        let rows = keyed(move || visible.get(), |t| t.id, move |todo| todo_row(todo, todos, history))
             .cached_rows(StyleRefinement::default().w_full().h(px(48.)));
 
         let add = move |title: String| {

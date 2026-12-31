@@ -1,7 +1,7 @@
 //! `cargo run --example poster`
 //!
 //! A poster drawn from a handful of settings. The panel is derived from the
-//! struct that holds them (`#[derive(Store, Inspect)]`), the shapes are
+//! struct that holds them (`#[derive(FieldStore, Inspect)]`), the shapes are
 //! painted straight to the GPU, and every shuffle can be undone.
 
 use std::f32::consts::TAU;
@@ -60,7 +60,7 @@ impl Choices for Shapes {
 
 /// Everything about the poster. Each field gets its own signal, and its own
 /// row in the panel.
-#[derive(Store, Inspect, Clone, PartialEq, Debug)]
+#[derive(FieldStore, Inspect, Clone, PartialEq, Debug)]
 struct Poster {
     #[inspect(section = "Words")]
     title: String,

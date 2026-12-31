@@ -25,7 +25,7 @@ cargo run --example todos
 | [`big_list`](examples/big_list.rs) | 100,000 rows sorted, and filtered as you type, with `virtual_list` (try `--release`) |
 | [`showcase`](examples/showcase.rs) | Routing with a layout, URL params and query, async data with reload, shared and saved state through context |
 | [`board`](examples/board.rs) | A kanban board: drag and drop, commands, undo, and control by AI agents over MCP |
-| [`poster`](examples/poster.rs) | A poster generator: `#[derive(Store, Inspect)]` makes the controls, the drawing is painted on the GPU |
+| [`poster`](examples/poster.rs) | A poster generator: `#[derive(FieldStore, Inspect)]` makes the controls, the drawing is painted on the GPU |
 
 Each example also has headless UI tests, at the end of its file:
 
@@ -46,7 +46,7 @@ Bigger still: [Quire](https://github.com/irah02/quire), a PDF reader,
 [Prism](https://github.com/irah02/prism), a layered image editor, and
 [Solar System](https://github.com/irah02/solar-explorer), a 3D orrery.
 
-The examples use the latest [Ripplet](https://crates.io/crates/ripplet) from crates.io (2.1). The
+The examples use the latest [Ripplet](https://crates.io/crates/ripplet) from crates.io (3.0). The
 first build compiles GPUI and takes a few minutes.
 
 ## Working on Ripplet itself

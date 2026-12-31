@@ -7,7 +7,7 @@ rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
-ripplet = "2.1"
+ripplet = "3.0"
 gpui = "0.3.0"
 
 [package]

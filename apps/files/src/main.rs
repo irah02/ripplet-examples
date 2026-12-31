@@ -70,7 +70,7 @@ impl Browser {
 fn app(browser: Browser) -> Component {
     component_with(move |_, cx| {
         let b = browser;
-        set_app_menus(
+        app_menus_once(
             cx,
             vec![
                 AppMenu::new("File", vec![MenuItem::with_app("Quit", |_, cx| cx.quit()).hint("Ctrl+Q")]),
@@ -321,7 +321,6 @@ fn listing(b: Browser) -> Component {
         move |_, _| {
             let t = use_theme();
             let body = match entries.state() {
-                AsyncState::Loading => centered(ui::muted("Loading…")),
                 AsyncState::Failed(error) => centered(
                     ui::column()
                         .items_center()
@@ -342,6 +341,7 @@ fn listing(b: Browser) -> Component {
                 AsyncState::Ready(_) => virtual_list("entries", rows, move |i, e: &Entry| entry_row(b, i, e))
                     .flex_1()
                     .into_any_element(),
+                _ => centered(ui::muted("Loading…")),
             };
             let count = rows.with(Vec::len);
             div().flex_1().min_w_0().h_full().flex().flex_col().child(body).child(
